@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مجسم مطبخ حرف U ثلاثي الأبعاد</title><meta name="claude:search" content="مجسم ثلاثي الأبعاد تفاعلي لمطبخ على شكل حرف U بدواليب علوية من زجاج أسود وفيبر أبيض ورخامة سوداء وفريزر أسود. يمكن تدويره وتكبيره وتغيير لون الزجاج بين الأسود والعسلي.">
+<style>
+:root{--bg:#eceae4;--fg:#222;--btn:#fffc;--bd:#0003;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d21;--fg:#eee;--btn:#2a2d33dd;--bd:#fff3}}
+:root[data-theme="dark"]{--bg:#1b1d21;--fg:#eee;--btn:#2a2d33dd;--bd:#fff3}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+button{background:var(--btn);color:var(--fg);border:1px solid var(--bd);border-radius:20px;padding:9px 14px;font:600 14px inherit;font-family:inherit}
+#t{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));width:100%;text-align:center;font-size:13px;opacity:.7;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas><div id="t">اسحب للدوران · اقرص للتكبير</div>
+<div id="ui"><button id="b1">منظور</button><button id="b2">من فوق</button><button id="b3">الدواليب العلوية</button><button id="b4">المقاسات</button><button id="b5">الزجاج: أسود</button></div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(dark?0x1b1d21:0xeceae4);
+const cam=new THREE.PerspectiveCamera(45,1,1,4000);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2.02;
+function view(p,t){cam.position.set(...p);ctl.target.set(...t);ctl.update()}
+const V1=[[150,340,760],[150,110,130]];view(...V1);
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+sc.add(new THREE.HemisphereLight(0xffffff,0x888080,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(150,400,500);sc.add(dl);
+const pl=new THREE.PointLight(0xfff2dd,.5,500);pl.position.set(150,240,160);sc.add(pl);
+const M=(c,r=.35,m=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?1:0});
+const white=M(0xf4f3ef,.3),wbody=M(0xd9d7d0,.5),black=M(0x08080a,.08,.4),blk2=M(0x0b0b0d,.5),steel=M(0xb8bcc2,.3,.8),fiber=M(0xf8f8f5,.35),body=M(0x2c3037,.5),dk=M(0x15171b,.5);
+const glass=new THREE.MeshStandardMaterial({color:0x23262c,transparent:true,opacity:.82,roughness:.05,metalness:.3});
+const A=(x0,x1,y0,y1,z0,z1,m,P=G)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-.1,y1-y0-.1,z1-z0-.1),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);P.add(o);return o};
+const G=new THREE.Group(),UP=new THREE.Group(),LB=new THREE.Group();sc.add(G,UP,LB);
+const W=300,L=330,H=280;
+// floor + walls (room 300 x 330, ceiling 280)
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,L),new THREE.MeshStandardMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#e6e3dc';x.fillRect(0,0,256,256);x.strokeStyle='#b9b5ab';x.lineWidth=4;x.strokeRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5.5);return t})(),roughness:.25}));
+fl.rotation.x=-Math.PI/2;fl.position.set(W/2,0,L/2);G.add(fl);
+const wm=M(0xeeeae4,.9);
+A(-5,305,0,H,-5,0,wm);
+A(-5,0,0,H,0,48,wm);A(-5,0,0,H,98,L,wm);A(-5,0,0,200,48,98,wm);A(-5,0,250,H,48,98,wm);
+A(300,305,0,H,0,30,wm);A(300,305,0,H,80,L,wm);A(300,305,0,200,30,80,wm);A(300,305,250,H,30,80,wm);
+// windows 50x50 (left wall z48-98, right wall z30-80)
+const wg=new THREE.MeshStandardMaterial({color:0xbfe0f5,transparent:true,opacity:.5,roughness:.05});
+function win(x,z0,z1){const x0=x-1.5,x1=x+1.5;A(x0,x1,247,250,z0,z1,blk2);A(x0,x1,200,203,z0,z1,blk2);A(x0,x1,203,247,z0,z0+3,blk2);A(x0,x1,203,247,z1-3,z1,blk2);A(x0,x1,222,225,z0,z1,blk2);A(x0,x1,203,247,(z0+z1)/2-1.5,(z0+z1)/2+1.5,blk2);A(x-.3,x+.3,203,247,z0+3,z1-3,wg);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshBasicMaterial({color:0xcfe6f7}));p.position.set(x<150?-18:318,225,(z0+z1)/2);p.rotation.y=x<150?Math.PI/2:-Math.PI/2;G.add(p)}
+win(-2.5,48,98);win(302.5,30,80);
+// lower units: white doors (h86) + black marble (4cm, depth 60, top at 90)
+A(0,145,3,86,0,58,wbody);A(235,300,3,86,0,58,wbody);A(242,300,3,86,60,L,wbody);
+[[0,72.5],[72.5,145],[235,267.5],[267.5,300]].forEach(d=>{A(d[0]+.3,d[1]-.3,4,85.5,58,59.5,white);const c=(d[0]+d[1])/2;A(c-7,c+7,78,81,59.5,61,blk2)});
+for(let z=60;z<270;z+=54){A(240.5,242,4,85.5,z+.3,z+53.7,white);A(239,240.5,78,81,z+20,z+34,blk2)}
+A(0,145,86,90,0,60,black);A(235,300,86,90,0,60,black);A(240,300,86,90,60,L,black);
+// sink on the right-wing marble (50x40 basin) + faucet
+A(246,291,90,90.7,152,202,steel);A(249,288,90.7,91,155,199,dk);
+{const f=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,25,12),steel);f.position.set(295,102.5,177);G.add(f)}
+A(281,296,114,116.5,175.8,178.2,steel);
+// marble return: the counter turns and closes the end of the right wing
+A(160,242,3,86,270,326,wbody);A(160.3,199.7,4,85.5,326,327.5,white);A(200.3,241.7,4,85.5,326,327.5,white);A(160,240,86,90,270,L,black);A(158.5,160,3,86,270,326,white);A(242,300,3,86,330,331.5,white);
+// stove 90x90
+A(145,235,0,90,0,60,steel);A(150,230,25,70,60,60.6,dk);A(150,230,6,18,60,60.6,dk);
+[[167,18],[213,18],[167,42],[213,42]].forEach(p=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(8,8,1,20),dk);m.position.set(p[0],90.5,p[1]);G.add(m)});
+for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,2,12),dk);m.position.set(157+i*17,80,61);m.rotation.x=Math.PI/2;G.add(m)}
+// upper units (glass 35 + fiber 35 ...)
+function mid(x0,x1,y0,y1,d,m){A(x0,x1,y0,y1,0,d,body,UP);A(x0+.3,x1-.3,y0+.3,y1-.3,d,d+1.5,m,UP)}
+function lw(z0,z1,y0,y1,d,m){A(0,d,y0,y1,z0,z1,body,UP);A(d,d+1.5,y0+.3,y1-.3,z0+.3,z1-.3,m,UP)}
+function rw(z0,z1,y0,y1,d,m){A(300-d,300,y0,y1,z0,z1,body,UP);A(300-d-1.5,300-d,y0+.3,y1-.3,z0+.3,z1-.3,m,UP)}
+mid(0,78,215,250,40,glass);mid(0,78,180,215,40,fiber);mid(78,140,215,250,40,glass);mid(78,140,180,215,40,fiber);mid(140,290,215,250,40,glass);
+lw(107,181,215,250,50,glass);lw(107,181,180,215,50,fiber);lw(182,262,215,250,50,glass);lw(182,262,180,215,50,fiber);
+rw(110,245,215,250,40,glass);rw(110,245,180,215,40,fiber);rw(110,245,145,180,40,glass);
+rw(246,286,215,250,40,glass);rw(246,286,120,215,40,fiber);rw(287,322,215,250,40,glass);rw(287,322,120,215,40,glass);
+// tall glass cabinet 45x250x50
+lw(262,307,0,250,50,glass);A(51.5,53,110,170,302,304,steel,UP);
+// fridge 70x180x70
+A(0,70,2,180,188,258,M(0xc4c8ce,.35,.7));A(70,70.5,119,120,188.5,257.5,blk2);A(70.5,72,128,172,252,254,steel);A(70.5,72,45,105,252,254,steel);
+// deep freezer 65x150x60 (black brushed, long steel handle, blue display, FRESH logo)
+const bc=document.createElement('canvas');bc.width=256;bc.height=512;{const x=bc.getContext('2d');x.fillStyle='#141518';x.fillRect(0,0,256,512);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<500;i++){x.fillStyle='rgba(255,255,255,'+(.02+r()*.06)+')';x.fillRect(r()*256,r()*512,1,30+r()*200)}}
+const fz=M(0x141518,.4,.6);fz.map=new THREE.CanvasTexture(bc);
+A(0,60,0,150,112,177,fz);A(60,60.6,2,148,112.5,176.5,fz);
+A(60.6,63.5,134,137,171,173,steel);A(60.6,63.5,83,86,171,173,steel);
+{const h=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,56,16),steel);h.position.set(63.5,109,172);G.add(h)}
+A(60.6,61.2,123,136,138,146,M(0x2850c8,.3,0,0x2850c8));A(60.6,61.2,118,122,139,145,dk);
+{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#ddd';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('≡ FRESH',64,24);const p=new THREE.Mesh(new THREE.PlaneGeometry(9,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));p.position.set(61,144,120);p.rotation.y=Math.PI/2;G.add(p)}
+// labels
+function lab(t,x,y,z,w=46){const c=document.createElement('canvas');c.width=320;c.height=80;const x2=c.getContext('2d');x2.fillStyle='#000c';x2.fillRect(0,0,320,80);x2.fillStyle='#fff';x2.font='bold 34px sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText(t,160,42);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(w,w/4,1);s.position.set(x,y,z);s.renderOrder=9;LB.add(s)}
+lab('بوتاجاز 90×90',190,105,45);lab('فريزر 65×150',30,160,145,40);lab('تلاجة 70×180',35,190,223,40);lab('دولاب 45×250',25,258,285,40);lab('شباك 50×50',8,255,73,34);lab('شباك 50×50',292,255,55,34);lab('رخامة سودا',60,100,40,36);lab('حوض',268,112,177,24);
+const sw=(id,f)=>document.getElementById(id).onclick=f;
+sw('b1',()=>view(...V1));sw('b2',()=>view([150,640,166],[150,0,165]));
+sw('b3',()=>UP.visible=!UP.visible);sw('b4',()=>LB.visible=!LB.visible);
+let gh=false;sw('b5',()=>{gh=!gh;glass.color.set(gh?0xd8932a:0x23262c);glass.opacity=gh?.55:.82;document.getElementById('b5').textContent=gh?'الزجاج: عسلي':'الزجاج: أسود'});
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(sc,cam)})();
+</script></body></html>
